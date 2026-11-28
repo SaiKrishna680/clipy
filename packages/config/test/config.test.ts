@@ -192,6 +192,23 @@ describe("env vars override the file", () => {
 });
 
 describe("transcription presets", () => {
+  it("loads and saves Rev.ai with a required key", () => {
+    saveConfig({ transcription: { kind: "revai", apiKey: "rev-file" } }, env);
+    expect(loadConfig(env).transcription).toEqual({ kind: "revai", apiKey: "rev-file" });
+    expect(loadConfig({ ...env, CLIPY_TRANSCRIBE_API_KEY: "rev-env" }).transcription).toEqual({ kind: "revai", apiKey: "rev-env" });
+    expect(loadConfig({ CLIPY_LOCAL_CONFIG: join(dir, "absent.json"), CLIPY_TRANSCRIBE: "revai", CLIPY_TRANSCRIBE_API_KEY: "rev-env" }).transcription)
+      .toEqual({ kind: "revai", apiKey: "rev-env" });
+    expect(errorOf(() => loadConfig({ CLIPY_LOCAL_CONFIG: join(dir, "absent.json"), CLIPY_TRANSCRIBE: "revai" })).message)
+      .toMatch(/revai needs an API key/);
+  });
+
+  it("does not carry a saved key across a switch to or from Rev.ai", () => {
+    saveConfig({ transcription: { kind: "deepgram", apiKey: "dg-private" } }, env);
+    expect(errorOf(() => loadConfig({ ...env, CLIPY_TRANSCRIBE: "revai" })).message).toMatch(/revai needs an API key/);
+    saveConfig({ transcription: { kind: "revai", apiKey: "rev-private" } }, env);
+    expect(errorOf(() => loadConfig({ ...env, CLIPY_TRANSCRIBE: "deepgram" })).message).toMatch(/deepgram needs an API key/);
+  });
+
   it("maps OpenAI and Groq to their OpenAI-compatible endpoints", () => {
     const empty = { CLIPY_LOCAL_CONFIG: join(dir, "absent.json") };
     expect(loadConfig({ ...empty, CLIPY_TRANSCRIBE: "openai", CLIPY_TRANSCRIBE_API_KEY: "sk" }).transcription).toEqual({

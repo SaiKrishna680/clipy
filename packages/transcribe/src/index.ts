@@ -19,6 +19,7 @@ import { transcribeDeepgram } from "./providers/deepgram.js";
 import { transcribeElevenLabs } from "./providers/elevenlabs.js";
 import { transcribeGemini } from "./providers/gemini.js";
 import { transcribeOpenAICompatible } from "./providers/openai.js";
+import { transcribeRevAI } from "./providers/revai.js";
 import type { TranscribeOptions, TranscribeResult, TranscriptGap, TranscriptionConfig } from "./types.js";
 
 export type {
@@ -88,6 +89,8 @@ function runEngine(input: AudioInput, config: Exclude<TranscriptionConfig, { kin
       return transcribeDeepgram(input, config);
     case "assemblyai":
       return transcribeAssemblyAI(input, config);
+    case "revai":
+      return transcribeRevAI(input, config);
     case "elevenlabs":
       return transcribeElevenLabs(input, config);
     case "gemini":
