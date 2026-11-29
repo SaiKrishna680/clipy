@@ -67,6 +67,18 @@ describe("extractAudio", () => {
 });
 
 describe.skipIf(!hasFfmpeg)("probeMedia", () => {
+  it("reports the full transcript gap for a raw H.264 video with no container timestamps", async () => {
+    const rawVideo = join(dir, "untimed.h264");
+    ff(["-f", "lavfi", "-i", "testsrc2=size=64x64:rate=25:duration=2", "-c:v", "libx264", "-f", "h264", rawVideo]);
+
+    expect((await transcribe(rawVideo, { kind: "none" })).gaps).toEqual([
+      { startMs: 0, endMs: 2000, reason: "transcription off" },
+    ]);
+    expect((await transcribe(rawVideo, { kind: "local", model: "english-fast" })).gaps).toEqual([
+      { startMs: 0, endMs: 2000, reason: "no audio track" },
+    ]);
+  });
+
   it.each([
     ["on one line", "Demo - Duration: 00:42:00.00"],
     ["on its own line", "Demo\n  Duration: 00:42:00.00"],
